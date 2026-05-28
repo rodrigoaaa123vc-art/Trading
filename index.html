@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>RFerreira Trading</title>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+-webkit-tap-highlight-color:transparent;
+}
+
+body{
+background:
+radial-gradient(circle at top,#00ff8840,transparent 30%),
+radial-gradient(circle at bottom,#00aaff40,transparent 30%),
+#020202;
+overflow:hidden;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+body::before{
+content:"";
+position:fixed;
+width:200%;
+height:200%;
+background:
+linear-gradient(45deg,
+transparent,
+rgba(0,255,150,0.06),
+transparent,
+rgba(0,170,255,0.06),
+transparent);
+animation:bg 15s linear infinite;
+z-index:-1;
+}
+
+@keyframes bg{
+0%{
+transform:translate(-20%,-20%) rotate(0deg);
+}
+100%{
+transform:translate(-20%,-20%) rotate(360deg);
+}
+}
+
+.app{
+width:95%;
+height:95vh;
+background:rgba(0,0,0,0.35);
+backdrop-filter:blur(18px);
+-webkit-backdrop-filter:blur(18px);
+border:2px solid rgba(0,255,170,0.4);
+border-radius:30px;
+box-shadow:
+0 0 30px rgba(0,255,150,0.4),
+0 0 80px rgba(0,170,255,0.2);
+overflow:hidden;
+display:flex;
+flex-direction:column;
+}
+
+.topo{
+height:90px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+border-bottom:1px solid rgba(255,255,255,0.1);
+background:rgba(255,255,255,0.03);
+}
+
+.logo{
+font-size:42px;
+font-weight:bold;
+letter-spacing:2px;
+background:linear-gradient(90deg,#00ff88,#00aaff,#00ff88);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+text-shadow:0 0 25px #00ff88;
+}
+
+.sub{
+font-size:14px;
+color:#aaa;
+margin-top:-5px;
+}
+
+.clock{
+padding:15px 25px;
+border-radius:20px;
+font-size:35px;
+font-weight:bold;
+color:#00ff88;
+background:rgba(0,0,0,0.4);
+border:2px solid rgba(0,255,150,0.3);
+box-shadow:0 0 20px rgba(0,255,150,0.3);
+}
+
+.menu{
+display:flex;
+gap:10px;
+padding:15px;
+background:rgba(255,255,255,0.03);
+border-bottom:1px solid rgba(255,255,255,0.08);
+overflow:auto;
+}
+
+.menu button{
+padding:12px 18px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+font-size:15px;
+font-weight:bold;
+background:rgba(255,255,255,0.05);
+color:white;
+border:1px solid rgba(255,255,255,0.08);
+transition:.3s;
+}
+
+.menu button:hover{
+transform:scale(1.05);
+background:#00ff88;
+color:black;
+box-shadow:0 0 20px #00ff88;
+}
+
+#tradingview{
+flex:1;
+}
+
+@media(max-width:700px){
+.logo{
+font-size:28px;
+}
+
+.clock{
+font-size:22px;
+padding:10px 15px;
+}
+
+.topo{
+height:auto;
+flex-direction:column;
+gap:10px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="topo">
+<div>
+<div class="logo">RFerreira</div>
+<div class="sub">TRADING PLATFORM</div>
+</div>
+
+<div class="clock" id="clock">00:00:00</div>
+</div>
+
+<div class="menu">
+<button onclick="trocar('FX:EURUSD')">EUR/USD</button>
+<button onclick="trocar('FX:GBPUSD')">GBP/USD</button>
+<button onclick="trocar('FX:USDJPY')">USD/JPY</button>
+<button onclick="trocar('BINANCE:BTCUSDT')">BTC/USDT</button>
+<button onclick="trocar('BINANCE:ETHUSDT')">ETH/USDT</button>
+<button onclick="trocar('NASDAQ:AAPL')">APPLE</button>
+<button onclick="trocar('NASDAQ:TSLA')">TESLA</button>
+<button onclick="trocar('OANDA:XAUUSD')">OURO</button>
+</div>
+
+<div id="tradingview"></div>
+
+</div>
+
+<script>
+function atualizarRelogio(){
+const agora = new Date();
+const h = String(agora.getHours()).padStart(2,'0');
+const m = String(agora.getMinutes()).padStart(2,'0');
+const s = String(agora.getSeconds()).padStart(2,'0');
+document.getElementById("clock").innerHTML = `${h}:${m}:${s}`;
+}
+
+setInterval(atualizarRelogio,1000);
+atualizarRelogio();
+
+let widget;
+
+function criarGrafico(par){
+document.getElementById("tradingview").innerHTML = "";
+
+widget = new TradingView.widget({
+"autosize": true,
+"symbol": par,
+"interval": "1",
+"timezone": "America/Sao_Paulo",
+"theme": "dark",
+"style": "1",
+"locale": "br",
+"toolbar_bg": "rgba(0,0,0,0)",
+"enable_publishing": false,
+"allow_symbol_change": true,
+"container_id": "tradingview",
+"withdateranges": true,
+"hide_side_toolbar": false,
+"save_image": true,
+"studies": [
+"RSI@tv-basicstudies",
+"MACD@tv-basicstudies",
+"BB@tv-basicstudies",
+"MASimple@tv-basicstudies"
+],
+"overrides": {
+"paneProperties.background":"#000000",
+"paneProperties.vertGridProperties.color":"rgba(255,255,255,0.05)",
+"paneProperties.horzGridProperties.color":"rgba(255,255,255,0.05)",
+"symbolWatermarkProperties.transparency":90,
+"scalesProperties.textColor":"#ffffff",
+"mainSeriesProperties.candleStyle.upColor":"#00ff88",
+"mainSeriesProperties.candleStyle.downColor":"#ff3b3b",
+"mainSeriesProperties.candleStyle.borderUpColor":"#00ff88",
+"mainSeriesProperties.candleStyle.borderDownColor":"#ff3b3b",
+"mainSeriesProperties.candleStyle.wickUpColor":"#00ff88",
+"mainSeriesProperties.candleStyle.wickDownColor":"#ff3b3b"
+}
+});
+}
+
+function trocar(par){
+criarGrafico(par);
+}
+
+criarGrafico('BINANCE:BTCUSDT');
+</script>
+
+</body>
+</html>
